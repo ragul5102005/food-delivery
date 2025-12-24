@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FastBite — Delicious Delivered</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #fbfdff; }
+        .header { background: linear-gradient(135deg, #06b6d4 0%, #0ea5e9 100%); color: white; padding: 1rem; text-align: center; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+        .restaurants { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; }
+        .restaurant { background: white; border-radius: 10px; padding: 1rem; box-shadow: 0 2px 10px rgba(0,0,0,0.1); cursor: pointer; }
+        .restaurant img { width: 100%; height: 200px; object-fit: cover; border-radius: 8px; }
+        .restaurant h3 { margin: 1rem 0 0.5rem; color: #333; }
+        .restaurant p { color: #666; }
+        .menu { display: none; }
+        .menu-item { background: white; border-radius: 8px; padding: 1rem; margin: 1rem 0; display: flex; justify-content: space-between; align-items: center; }
+        .cart { position: fixed; right: 20px; top: 100px; width: 300px; background: white; border-radius: 10px; padding: 1rem; box-shadow: 0 2px 20px rgba(0,0,0,0.1); }
+        .btn { background: #ff6b6b; color: white; border: none; padding: 0.5rem 1rem; border-radius: 5px; cursor: pointer; }
+        .btn:hover { background: #ff5252; }
+        .login-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; justify-content: center; align-items: center; z-index: 1000; }
+        .login-form { background: white; padding: 2rem; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); text-align: center; min-width: 300px; }
+        .login-form h2 { margin-bottom: 1.5rem; color: #333; }
+        .login-form input { width: 100%; padding: 0.8rem; margin: 0.5rem 0; border: 1px solid #ddd; border-radius: 5px; font-size: 1rem; }
+        .back-btn { background: #666; margin-bottom: 1rem; }
+    </style>
+</head>
+<body>
+    <div id="login-screen" class="login-screen">
+        <div class="login-form">
+            <h2>FastBite — Login</h2>
+            <input type="text" id="username" placeholder="Username" required>
+            <input type="password" id="password" placeholder="Password" required>
+            <button class="btn" onclick="login()">Login</button>
+            <button class="btn" onclick="register()" style="background: #28a745; margin-top: 0.5rem;">Register</button>
+            <p style="margin-top: 1rem; color: #666; font-size: 0.9rem;">Create new account or login</p>
+        </div>
+    </div>
+    
+    <div id="app" class="app" style="display: none;">
+    <div class="header">
+        <h1>FastBite — Delicious Delivered</h1>
+        <button class="btn" onclick="logout()" style="background: #666;">Logout</button>
+    </div>
+    
+    <div class="container">
+        <div id="restaurants" class="restaurants">
+            <div class="restaurant" onclick="showMenu(1)">
+                <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=300&h=200&fit=crop" alt="Pizza Palace">
+                <h3>Pizza Palace</h3>
+                <p>Italian • 20-30 min • ⭐ 4.5</p>
+            </div>
+            <div class="restaurant" onclick="showMenu(2)">
+                <img src="https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=300&h=200&fit=crop" alt="Burger Hub">
+                <h3>Burger Hub</h3>
+                <p>Fast Food • 15-25 min • ⭐ 4.2</p>
+            </div>
+            <div class="restaurant" onclick="showMenu(3)">
+                <img src="https://images.unsplash.com/photo-1579584425555-c3ce17fd4351?w=300&h=200&fit=crop" alt="Sushi Express">
+                <h3>Sushi Express</h3>
+                <p>Japanese • 25-35 min • ⭐ 4.8</p>
+            </div>
+        </div>
+        
+        <div id="menu" class="menu">
+            <button class="btn back-btn" onclick="showRestaurants()">← Back to Restaurants</button>
+            <h2 id="menu-title">Menu</h2>
+            <div id="menu-items"></div>
+        </div>
+    </div>
+    
+    <div class="cart">
+        <h3>🛒 Cart</h3>
+        <div id="cart-items">Your cart is empty</div>
+        <div id="total" style="font-weight: bold; margin: 1rem 0;">Total: $0.00</div>
+        <button class="btn" onclick="placeOrder()" style="width: 100%;">Place Order</button>
+    </div>
+
+    <script>
+        function register() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (!username || !password) {
+                alert('Please enter username and password');
+                return;
+            }
+            
+            fetch('http://localhost:3001/api/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.token) {
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    document.getElementById('login-screen').style.display = 'none';
+                    document.getElementById('app').style.display = 'block';
+                    alert('Account created successfully!');
+                } else {
+                    alert(data.error || 'Registration failed');
+                }
+            })
+            .catch(error => {
+                alert('Registration failed: ' + error.message);
+            });
+        }
+
+        function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (!username || !password) {
+                alert('Please enter username and password');
+                return;
+            }
+            
+            fetch('http://localhost:3001/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.token) {
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    document.getElementById('login-screen').style.display = 'none';
+                    document.getElementById('app').style.display = 'block';
+                } else {
+                    alert(data.error || 'Login failed');
+                }
+            })
+            .catch(error => {
+                alert('Login failed. Please try registering first.');
+            });
+        }
+        
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            document.getElementById('login-screen').style.display = 'flex';
+            document.getElementById('app').style.display = 'none';
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            cart = [];
+            updateCart();
+            showRestaurants();
+        }
+        
+        // Check login status on page load
+        window.onload = function() {
+            if (localStorage.getItem('token')) {
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('app').style.display = 'block';
+            }
+        };
+
+        const menus = {
+            1: [
+                {id: 1, name: 'Margherita Pizza', price: 12.99, image: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=200&h=150&fit=crop'},
+                {id: 2, name: 'Pepperoni Pizza', price: 15.99, image: 'https://images.unsplash.com/photo-1571997478779-2adcbbe9ab2f?w=200&h=150&fit=crop'}
+            ],
+            2: [
+                {id: 3, name: 'Classic Burger', price: 8.99, image: 'https://images.unsplash.com/photo-1561758033-d89a9ad46330?w=200&h=150&fit=crop'},
+                {id: 4, name: 'Chicken Burger', price: 9.99, image: 'https://images.unsplash.com/photo-1586190848861-99aa4a171e90?w=200&h=150&fit=crop'}
+            ],
+            3: [
+                {id: 5, name: 'Salmon Roll', price: 11.99, image: 'https://images.unsplash.com/photo-1579584425555-c3ce17fd4351?w=200&h=150&fit=crop'},
+                {id: 6, name: 'Tuna Sashimi', price: 13.99, image: 'https://images.unsplash.com/photo-1553621042-f6e147245754?w=200&h=150&fit=crop'}
+            ]
+        };
+
+        let cart = [];
+        const restaurantNames = {1: 'Pizza Palace', 2: 'Burger Hub', 3: 'Sushi Express'};
+
+        function showMenu(restaurantId) {
+            document.getElementById('restaurants').style.display = 'none';
+            document.getElementById('menu').style.display = 'block';
+            document.getElementById('menu-title').textContent = restaurantNames[restaurantId] + ' Menu';
+            
+            const menuItems = document.getElementById('menu-items');
+            menuItems.innerHTML = menus[restaurantId].map(item => `
+                <div class="menu-item">
+                    <div>
+                        <img src="${item.image}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 5px; margin-right: 1rem;">
+                        <strong>${item.name}</strong><br>
+                        <span style="color: #666;">$${item.price}</span>
+                    </div>
+                    <button class="btn" onclick="addToCart(${item.id}, '${item.name}', ${item.price})">Add</button>
+                </div>
+            `).join('');
+        }
+
+        function showRestaurants() {
+            document.getElementById('restaurants').style.display = 'grid';
+            document.getElementById('menu').style.display = 'none';
+        }
+
+        function addToCart(id, name, price) {
+            const existing = cart.find(item => item.id === id);
+            if (existing) {
+                existing.quantity++;
+            } else {
+                cart.push({id, name, price, quantity: 1});
+            }
+            updateCart();
+        }
+
+        function updateCart() {
+            const cartItems = document.getElementById('cart-items');
+            const total = document.getElementById('total');
+            
+            if (cart.length === 0) {
+                cartItems.innerHTML = 'Your cart is empty';
+                total.textContent = 'Total: $0.00';
+                return;
+            }
+            
+            cartItems.innerHTML = cart.map(item => `
+                <div style="display: flex; justify-content: space-between; margin: 0.5rem 0;">
+                    <span>${item.name} x${item.quantity}</span>
+                    <span>$${(item.price * item.quantity).toFixed(2)}</span>
+                </div>
+            `).join('');
+            
+            const totalAmount = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            total.textContent = `Total: $${totalAmount.toFixed(2)}`;
+        }
+
+        function placeOrder() {
+            if (cart.length === 0) {
+                alert('Your cart is empty!');
+                return;
+            }
+            
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            alert(`Order placed successfully! Total: $${total.toFixed(2)}`);
+            cart = [];
+            updateCart();
+        }
+    </script>
+</body>
+</html>

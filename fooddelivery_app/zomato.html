@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FastBite — Food Delivery</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Poppins', sans-serif; background: #f8f9fa; }
+        
+        .login-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, #06b6d4 0%, #0ea5e9 100%); display: flex; justify-content: center; align-items: center; z-index: 1000; }
+        .login-form { background: white; padding: 3rem; border-radius: 16px; box-shadow: 0 20px 60px rgba(0,0,0,0.15); text-align: center; min-width: 400px; }
+        .login-form h2 { margin-bottom: 2rem; color: #e23744; font-size: 2.2rem; font-weight: 700; }
+        .login-form input { width: 100%; padding: 1rem; margin: 0.8rem 0; border: 2px solid #f1f1f1; border-radius: 8px; font-size: 1rem; transition: all 0.3s ease; }
+        .login-form input:focus { outline: none; border-color: #e23744; }
+        .login-form button { width: 100%; margin-top: 1rem; font-size: 1rem; }
+        
+        .header { background: white; color: #333; padding: 1rem 0; box-shadow: 0 2px 10px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 100; }
+        .header-content { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 0 2rem; }
+        .logo { font-size: 2rem; font-weight: 700; color: #06b6d4; }
+        .search-bar { flex: 1; max-width: 500px; margin: 0 2rem; position: relative; }
+        .search-bar input { width: 100%; padding: 0.8rem 1rem 0.8rem 3rem; border: 2px solid #f1f1f1; border-radius: 8px; font-size: 1rem; }
+        .search-bar i { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: #999; }
+        .user-menu { display: flex; align-items: center; gap: 1rem; }
+        
+        .hero { background: linear-gradient(135deg, #06b6d4 0%, #0ea5e9 100%); color: white; padding: 4rem 0; text-align: center; }
+        .hero h1 { font-size: 3rem; font-weight: 700; margin-bottom: 1rem; }
+        .hero p { font-size: 1.2rem; opacity: 0.9; }
+        
+        .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+        .section-title { font-size: 2rem; font-weight: 600; color: #333; margin-bottom: 2rem; }
+        
+        .restaurants { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; }
+        .restaurant { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.08); transition: all 0.3s ease; cursor: pointer; }
+        .restaurant:hover { transform: translateY(-4px); box-shadow: 0 8px 30px rgba(0,0,0,0.12); }
+        .restaurant img { width: 100%; height: 200px; object-fit: cover; }
+        .restaurant-info { padding: 1.5rem; }
+        .restaurant-header { display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem; }
+        .restaurant h3 { font-size: 1.3rem; font-weight: 600; color: #333; }
+        .rating { background: #06b6d4; color: white; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.8rem; font-weight: 600; }
+        .restaurant p { color: #666; font-size: 0.9rem; margin-bottom: 0.5rem; }
+        .restaurant-meta { display: flex; justify-content: space-between; color: #999; font-size: 0.8rem; }
+        
+        .menu { display: none; }
+        .menu-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; }
+        .menu-items { display: grid; gap: 1rem; }
+        .menu-item { background: white; border-radius: 12px; padding: 1rem; box-shadow: 0 2px 10px rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center; transition: all 0.3s ease; }
+        .menu-item:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+        .menu-item-info { display: flex; gap: 1rem; flex: 1; }
+        .menu-item img { width: 80px; height: 80px; object-fit: cover; border-radius: 8px; }
+        .menu-item-details h4 { font-size: 1.1rem; font-weight: 600; color: #333; margin-bottom: 0.3rem; }
+        .menu-item-details p { color: #666; font-size: 0.9rem; margin-bottom: 0.5rem; }
+        .price { color: #e23744; font-weight: 600; font-size: 1.1rem; }
+        
+        .cart-sidebar { position: fixed; right: -400px; top: 0; width: 400px; height: 100vh; background: white; box-shadow: -4px 0 20px rgba(0,0,0,0.1); transition: all 0.3s ease; z-index: 200; overflow-y: auto; }
+        .cart-sidebar.open { right: 0; }
+        .cart-header { background: #e23744; color: white; padding: 1.5rem; display: flex; justify-content: space-between; align-items: center; }
+        .cart-content { padding: 1.5rem; }
+        .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 1rem 0; border-bottom: 1px solid #f1f1f1; }
+        .cart-total { background: #f8f9fa; padding: 1rem; margin: 1rem 0; border-radius: 8px; text-align: center; font-size: 1.2rem; font-weight: 600; }
+        
+        .btn { background: linear-gradient(90deg, #06b6d4, #0ea5e9); color: white; border: none; padding: 0.8rem 1.5rem; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.95rem; transition: all 0.3s ease; }
+        .btn:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(14,165,233,0.18); }
+        .btn-outline { background: transparent; color: #e23744; border: 2px solid #e23744; }
+        .btn-outline:hover { background: #e23744; color: white; }
+        .btn-success { background: #48c479; }
+        .btn-success:hover { background: #3ba866; }
+        
+        .cart-toggle { position: fixed; bottom: 2rem; right: 2rem; background: #e23744; color: white; border: none; padding: 1rem; border-radius: 50%; font-size: 1.2rem; cursor: pointer; box-shadow: 0 4px 20px rgba(226,55,68,0.3); z-index: 150; }
+        .cart-count { position: absolute; top: -8px; right: -8px; background: #ff6b6b; color: white; border-radius: 50%; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div id="login-screen" class="login-screen">
+        <div class="login-form">
+            <h2><i class="fas fa-utensils"></i> FastBite</h2>
+            <input type="text" id="username" placeholder="Enter username" required>
+            <input type="password" id="password" placeholder="Enter password" required>
+            <button class="btn" onclick="login()">Login</button>
+            <button class="btn btn-outline" onclick="register()">Create Account</button>
+            <p style="margin-top: 1rem; color: #666; font-size: 0.9rem;">Discover great food & restaurants</p>
+        </div>
+    </div>
+    
+    <div id="app" style="display: none;">
+        <header class="header">
+            <div class="header-content">
+                <div class="logo"><i class="fas fa-utensils"></i> FastBite</div>
+                <div class="search-bar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search for restaurants, cuisines...">
+                </div>
+                <div class="user-menu">
+                    <button class="btn btn-outline" onclick="logout()">Logout</button>
+                </div>
+            </div>
+        </header>
+
+        <div class="hero">
+            <h1>Discover the best food & drinks</h1>
+            <p>Order from your favorite restaurants near you</p>
+        </div>
+
+        <div class="container">
+            <div id="restaurants-section">
+                <h2 class="section-title">Popular Restaurants</h2>
+                <div id="restaurants" class="restaurants">
+                    <div class="restaurant" onclick="showMenu(1)">
+                        <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=400&h=200&fit=crop" alt="Pizza Palace">
+                        <div class="restaurant-info">
+                            <div class="restaurant-header">
+                                <h3>Pizza Palace</h3>
+                                <div class="rating">4.5 <i class="fas fa-star"></i></div>
+                            </div>
+                            <p>Italian, Pizza, Fast Food</p>
+                            <div class="restaurant-meta">
+                                <span><i class="fas fa-clock"></i> 20-30 min</span>
+                                <span><i class="fas fa-rupee-sign"></i> ₹200 for two</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="restaurant" onclick="showMenu(2)">
+                        <img src="https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=400&h=200&fit=crop" alt="Burger Hub">
+                        <div class="restaurant-info">
+                            <div class="restaurant-header">
+                                <h3>Burger Hub</h3>
+                                <div class="rating">4.2 <i class="fas fa-star"></i></div>
+                            </div>
+                            <p>American, Burgers, Fast Food</p>
+                            <div class="restaurant-meta">
+                                <span><i class="fas fa-clock"></i> 15-25 min</span>
+                                <span><i class="fas fa-rupee-sign"></i> ₹150 for two</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="restaurant" onclick="showMenu(3)">
+                        <img src="https://images.unsplash.com/photo-1579584425555-c3ce17fd4351?w=400&h=200&fit=crop" alt="Sushi Express">
+                        <div class="restaurant-info">
+                            <div class="restaurant-header">
+                                <h3>Sushi Express</h3>
+                                <div class="rating">4.8 <i class="fas fa-star"></i></div>
+                            </div>
+                            <p>Japanese, Sushi, Asian</p>
+                            <div class="restaurant-meta">
+                                <span><i class="fas fa-clock"></i> 25-35 min</span>
+                                <span><i class="fas fa-rupee-sign"></i> ₹400 for two</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="restaurant" onclick="showMenu(4)">
+                        <img src="https://images.unsplash.com/photo-1565299507177-b0ac66763828?w=400&h=200&fit=crop" alt="Taco Bell">
+                        <div class="restaurant-info">
+                            <div class="restaurant-header">
+                                <h3>Taco Bell</h3>
+                                <div class="rating">4.3 <i class="fas fa-star"></i></div>
+                            </div>
+                            <p>Mexican, Tacos, Fast Food</p>
+                            <div class="restaurant-meta">
+                                <span><i class="fas fa-clock"></i> 18-28 min</span>
+                                <span><i class="fas fa-rupee-sign"></i> ₹180 for two</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="restaurant" onclick="showMenu(5)">
+                        <img src="https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?w=400&h=200&fit=crop" alt="KFC">
+                        <div class="restaurant-info">
+                            <div class="restaurant-header">
+                                <h3>KFC</h3>
+                                <div class="rating">4.4 <i class="fas fa-star"></i></div>
+                            </div>
+                            <p>American, Chicken, Fast Food</p>
+                            <div class="restaurant-meta">
+                                <span><i class="fas fa-clock"></i> 12-22 min</span>
+                                <span><i class="fas fa-rupee-sign"></i> ₹300 for two</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="restaurant" onclick="showMenu(6)">
+                        <img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?w=400&h=200&fit=crop" alt="Starbucks">
+                        <div class="restaurant-info">
+                            <div class="restaurant-header">
+                                <h3>Starbucks</h3>
+                                <div class="rating">4.6 <i class="fas fa-star"></i></div>
+                            </div>
+                            <p>Coffee, Beverages, Desserts</p>
+                            <div class="restaurant-meta">
+                                <span><i class="fas fa-clock"></i> 8-18 min</span>
+                                <span><i class="fas fa-rupee-sign"></i> ₹350 for two</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="restaurant" onclick="showMenu(7)">
+                        <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400&h=200&fit=crop" alt="Subway">
+                        <div class="restaurant-info">
+                            <div class="restaurant-header">
+                                <h3>Subway</h3>
+                                <div class="rating">4.1 <i class="fas fa-star"></i></div>
+                            </div>
+                            <p>Healthy, Sandwiches, Salads</p>
+                            <div class="restaurant-meta">
+                                <span><i class="fas fa-clock"></i> 10-20 min</span>
+                                <span><i class="fas fa-rupee-sign"></i> ₹250 for two</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="restaurant" onclick="showMenu(8)">
+                        <img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=400&h=200&fit=crop" alt="McDonald's">
+                        <div class="restaurant-info">
+                            <div class="restaurant-header">
+                                <h3>McDonald's</h3>
+                                <div class="rating">4.0 <i class="fas fa-star"></i></div>
+                            </div>
+                            <p>American, Burgers, Fast Food</p>
+                            <div class="restaurant-meta">
+                                <span><i class="fas fa-clock"></i> 15-25 min</span>
+                                <span><i class="fas fa-rupee-sign"></i> ₹200 for two</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="menu" class="menu">
+                <div class="menu-header">
+                    <button class="btn btn-outline" onclick="showRestaurants()"><i class="fas fa-arrow-left"></i> Back</button>
+                    <h2 id="menu-title">Menu</h2>
+                </div>
+                <div id="menu-items" class="menu-items"></div>
+            </div>
+        </div>
+
+        <button class="cart-toggle" onclick="toggleCart()">
+            <i class="fas fa-shopping-cart"></i>
+            <span id="cart-count" class="cart-count" style="display: none;">0</span>
+        </button>
+
+        <div id="cart-sidebar" class="cart-sidebar">
+            <div class="cart-header">
+                <h3><i class="fas fa-shopping-cart"></i> Your Order</h3>
+                <button onclick="toggleCart()" style="background: none; border: none; color: white; font-size: 1.2rem; cursor: pointer;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="cart-content">
+                <div id="cart-items">Your cart is empty</div>
+                <div id="total" class="cart-total">Total: ₹0</div>
+                <button class="btn btn-success" onclick="placeOrder()" style="width: 100%;">
+                    <i class="fas fa-check"></i> Place Order
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const menus = {
+            1: [
+                {id: 1, name: 'Margherita Pizza', price: 299, image: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=80&h=80&fit=crop', desc: 'Fresh tomatoes, mozzarella, basil'},
+                {id: 2, name: 'Pepperoni Pizza', price: 399, image: 'https://images.unsplash.com/photo-1571997478779-2adcbbe9ab2f?w=80&h=80&fit=crop', desc: 'Pepperoni, mozzarella, tomato sauce'},
+                {id: 3, name: 'Veggie Supreme', price: 349, image: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=80&h=80&fit=crop', desc: 'Bell peppers, onions, mushrooms, olives'}
+            ],
+            2: [
+                {id: 4, name: 'Classic Burger', price: 199, image: 'https://images.unsplash.com/photo-1561758033-d89a9ad46330?w=80&h=80&fit=crop', desc: 'Beef patty, lettuce, tomato, onion'},
+                {id: 5, name: 'Chicken Burger', price: 249, image: 'https://images.unsplash.com/photo-1586190848861-99aa4a171e90?w=80&h=80&fit=crop', desc: 'Grilled chicken, lettuce, mayo'},
+                {id: 6, name: 'Cheese Fries', price: 149, image: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=80&h=80&fit=crop', desc: 'Crispy fries with melted cheese'}
+            ],
+            3: [
+                {id: 7, name: 'Salmon Roll', price: 349, image: 'https://images.unsplash.com/photo-1579584425555-c3ce17fd4351?w=80&h=80&fit=crop', desc: 'Fresh salmon, avocado, cucumber'},
+                {id: 8, name: 'Tuna Sashimi', price: 399, image: 'https://images.unsplash.com/photo-1553621042-f6e147245754?w=80&h=80&fit=crop', desc: 'Fresh tuna, wasabi, soy sauce'},
+                {id: 9, name: 'California Roll', price: 299, image: 'https://images.unsplash.com/photo-1617196034796-73dfa7b1fd56?w=80&h=80&fit=crop', desc: 'Crab, avocado, cucumber, sesame'}
+            ],
+            4: [
+                {id: 10, name: 'Crunchy Taco', price: 99, image: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=80&h=80&fit=crop', desc: 'Seasoned beef, lettuce, cheese'},
+                {id: 11, name: 'Chicken Quesadilla', price: 199, image: 'https://images.unsplash.com/photo-1551504734-5ee1c4a1479b?w=80&h=80&fit=crop', desc: 'Grilled chicken, cheese, peppers'},
+                {id: 12, name: 'Nachos Supreme', price: 249, image: 'https://images.unsplash.com/photo-1513456852971-30c0b8199d4d?w=80&h=80&fit=crop', desc: 'Tortilla chips, cheese, jalapeños'}
+            ],
+            5: [
+                {id: 13, name: 'Original Recipe Chicken', price: 299, image: 'https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?w=80&h=80&fit=crop', desc: '11 herbs & spices fried chicken'},
+                {id: 14, name: 'Zinger Burger', price: 249, image: 'https://images.unsplash.com/photo-1606755962773-d324e2dabd39?w=80&h=80&fit=crop', desc: 'Spicy chicken fillet burger'},
+                {id: 15, name: 'Hot Wings', price: 199, image: 'https://images.unsplash.com/photo-1527477396000-e27163b481c2?w=80&h=80&fit=crop', desc: 'Spicy chicken wings with sauce'}
+            ],
+            6: [
+                {id: 16, name: 'Caffe Latte', price: 199, image: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=80&h=80&fit=crop', desc: 'Espresso with steamed milk'},
+                {id: 17, name: 'Cappuccino', price: 179, image: 'https://images.unsplash.com/photo-1572442388796-11668a67e53d?w=80&h=80&fit=crop', desc: 'Espresso with foamed milk'},
+                {id: 18, name: 'Blueberry Muffin', price: 149, image: 'https://images.unsplash.com/photo-1607958996333-41aef7caefaa?w=80&h=80&fit=crop', desc: 'Fresh blueberry muffin'}
+            ],
+            7: [
+                {id: 19, name: 'Italian BMT', price: 249, image: 'https://images.unsplash.com/photo-1539252554453-80ab65ce3586?w=80&h=80&fit=crop', desc: 'Salami, pepperoni, ham sandwich'},
+                {id: 20, name: 'Chicken Teriyaki', price: 269, image: 'https://images.unsplash.com/photo-1553909489-cd47e0ef937f?w=80&h=80&fit=crop', desc: 'Grilled chicken with teriyaki sauce'},
+                {id: 21, name: 'Veggie Delite', price: 199, image: 'https://images.unsplash.com/photo-1512152272829-e3139592d56f?w=80&h=80&fit=crop', desc: 'Fresh vegetables and cheese'}
+            ],
+            8: [
+                {id: 22, name: 'Big Mac', price: 199, image: 'https://images.unsplash.com/photo-1550547660-d9450f859349?w=80&h=80&fit=crop', desc: 'Two beef patties, special sauce'},
+                {id: 23, name: 'McChicken', price: 149, image: 'https://images.unsplash.com/photo-1606728035253-49e8a23146de?w=80&h=80&fit=crop', desc: 'Crispy chicken sandwich'},
+                {id: 24, name: 'French Fries', price: 99, image: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=80&h=80&fit=crop', desc: 'Golden crispy french fries'}
+            ]
+        };
+
+        let cart = [];
+        const restaurantNames = {1: 'Pizza Palace', 2: 'Burger Hub', 3: 'Sushi Express', 4: 'Taco Bell', 5: 'KFC', 6: 'Starbucks', 7: 'Subway', 8: 'McDonald\'s'};
+
+        function register() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (!username || !password) {
+                alert('Please enter username and password');
+                return;
+            }
+            
+            fetch('http://localhost:3001/api/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.token) {
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    document.getElementById('login-screen').style.display = 'none';
+                    document.getElementById('app').style.display = 'block';
+                } else {
+                    alert(data.error || 'Registration failed');
+                }
+            })
+            .catch(error => {
+                alert('Registration failed: ' + error.message);
+            });
+        }
+
+        function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (!username || !password) {
+                alert('Please enter username and password');
+                return;
+            }
+            
+            fetch('http://localhost:3001/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.token) {
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    document.getElementById('login-screen').style.display = 'none';
+                    document.getElementById('app').style.display = 'block';
+                } else {
+                    alert(data.error || 'Login failed');
+                }
+            })
+            .catch(error => {
+                alert('Login failed. Please try registering first.');
+            });
+        }
+        
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            document.getElementById('login-screen').style.display = 'flex';
+            document.getElementById('app').style.display = 'none';
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            cart = [];
+            updateCart();
+            showRestaurants();
+        }
+        
+        window.onload = function() {
+            if (localStorage.getItem('token')) {
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('app').style.display = 'block';
+            }
+        };
+
+        function showMenu(restaurantId) {
+            document.getElementById('restaurants-section').style.display = 'none';
+            document.getElementById('menu').style.display = 'block';
+            document.getElementById('menu-title').textContent = restaurantNames[restaurantId];
+            
+            const menuItems = document.getElementById('menu-items');
+            menuItems.innerHTML = menus[restaurantId].map(item => `
+                <div class="menu-item">
+                    <div class="menu-item-info">
+                        <img src="${item.image}" alt="${item.name}">
+                        <div class="menu-item-details">
+                            <h4>${item.name}</h4>
+                            <p>${item.desc}</p>
+                            <div class="price">₹${item.price}</div>
+                        </div>
+                    </div>
+                    <button class="btn" onclick="addToCart(${item.id}, '${item.name}', ${item.price})">
+                        <i class="fas fa-plus"></i> ADD
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function showRestaurants() {
+            document.getElementById('restaurants-section').style.display = 'block';
+            document.getElementById('menu').style.display = 'none';
+        }
+
+        function addToCart(id, name, price) {
+            const existing = cart.find(item => item.id === id);
+            if (existing) {
+                existing.quantity++;
+            } else {
+                cart.push({id, name, price, quantity: 1});
+            }
+            updateCart();
+        }
+
+        function updateCart() {
+            const cartItems = document.getElementById('cart-items');
+            const total = document.getElementById('total');
+            const cartCount = document.getElementById('cart-count');
+            
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<p style="color: #666; text-align: center; padding: 2rem;">Your cart is empty</p>';
+                total.textContent = 'Total: ₹0';
+                cartCount.style.display = 'none';
+                return;
+            }
+            
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            cartCount.textContent = totalItems;
+            cartCount.style.display = 'flex';
+            
+            cartItems.innerHTML = cart.map(item => `
+                <div class="cart-item">
+                    <div>
+                        <strong>${item.name}</strong><br>
+                        <small>₹${item.price} × ${item.quantity}</small>
+                    </div>
+                    <div>
+                        <button onclick="removeFromCart(${item.id})" style="background: #ff6b6b; color: white; border: none; padding: 0.3rem 0.6rem; border-radius: 4px; cursor: pointer; margin-left: 0.5rem;">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            
+            const totalAmount = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            total.textContent = `Total: ₹${totalAmount}`;
+        }
+
+        function removeFromCart(id) {
+            cart = cart.filter(item => item.id !== id);
+            updateCart();
+        }
+
+        function toggleCart() {
+            const cartSidebar = document.getElementById('cart-sidebar');
+            cartSidebar.classList.toggle('open');
+        }
+
+        function placeOrder() {
+            if (cart.length === 0) {
+                alert('Your cart is empty!');
+                return;
+            }
+            
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            alert(`Order placed successfully! Total: ₹${total}`);
+            cart = [];
+            updateCart();
+            toggleCart();
+        }
+    </script>
+</body>
+</html>
